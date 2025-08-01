@@ -1,0 +1,53 @@
+[build-system]
+requires = [
+    "setuptools>=64",
+    "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "midrc"
+version = "1.0.0.post1"
+readme = {file = "README.md", content-type = "text/markdown"}
+authors = [{name = "Ali Uneri"}]
+classifiers = [
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3"]
+dependencies = [
+    "gen3",
+    "pandas",
+    "pydicom"]
+requires-python = ">=3.10"
+
+[project.optional-dependencies]
+ruff = [
+    "ruff"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["win-64", "linux-64", "osx-64", "osx-arm64"]
+
+[tool.pixi.pypi-dependencies]
+midrc = { path = ".", editable = true, extras = ["ruff"] }
+
+[tool.pixi.tasks]
+test = "python -m ruff check --no-cache --extend-exclude .pixi ."
+
+[tool.ruff]
+line-length = 200
+
+[tool.ruff.lint]
+select = [
+    "COM",  # flake8-commas
+    "E",  # pycodestyle errors
+    "NPY",  # NumPy-specific rules
+    "W",  # pycodestyle warnings
+]
+
+[tool.ruff.lint.flake8-quotes]
+inline-quotes = "single"
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
