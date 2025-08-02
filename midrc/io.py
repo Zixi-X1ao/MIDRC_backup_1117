@@ -3,9 +3,9 @@ import pathlib
 import numpy as np
 
 
-def dcm2nii(fdcm, fnii):
+def dcm2nii(fdcm, fnii, reorient=False):
     import dicom2nifti
-    dicom2nifti.dicom_series_to_nifti(fdcm, fnii, reorient_nifti=False)
+    dicom2nifti.dicom_series_to_nifti(fdcm, fnii, reorient_nifti=reorient)
 
 
 def read_dcm(path):
@@ -51,7 +51,6 @@ def read_dcm(path):
 def read_nii(filepath):
     import nibabel as nib
     img = nib.load(filepath)
-    image = img.dataobj[:]
-    image = np.transpose(image, (2,1,0))
+    image = np.transpose(img.dataobj[:], (2,1,0))
     spacing = np.linalg.norm(img.affine[:3,:3], axis=0)
     return image, spacing
