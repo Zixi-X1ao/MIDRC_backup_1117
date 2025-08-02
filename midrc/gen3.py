@@ -30,18 +30,6 @@ class Gen3:
                 raise RuntimeError(f'Failed to download "{object_id}"')
         return directory
 
-    def drs_pull(self, object_id, save_directory=None):
-        if save_directory is None:
-            save_directory = pathlib.Path(tempfile.gettempdir()) / 'gen3_downloads'
-        output = subprocess.run(f'gen3 --auth "{self.credentials}" --endpoint data.midrc.org drs-pull object "{object_id}" --output-dir "{save_directory}"', capture_output=True, shell=True)
-        stdout = output.stdout.decode()
-        result = json.loads(stdout.splitlines()[-1])
-        if result['failed']:
-            raise RuntimeError(stdout)
-        # directory = save_directory / case_id / study_uid / series_uid
-        directory = save_directory
-        return directory
-
     def query(self, filters=None):
         if filters is None:
             filters = {
