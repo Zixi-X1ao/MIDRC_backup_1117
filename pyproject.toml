@@ -15,6 +15,7 @@ classifiers = [
 dependencies = [
     "dicom2nifti",
     "gen3",
+    "matsubplots",
     "nibabel",
     "numpy",
     "pandas",
