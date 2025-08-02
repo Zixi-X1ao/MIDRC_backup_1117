@@ -1,0 +1,17 @@
+stages:
+ - test
+
+test:
+  stage: test
+  tags:
+    - leo
+    - shell
+  before_script:
+    - conda create --prefix .\env --yes python=$PYTHON_VERSION
+    - conda run --prefix .\env --no-capture-output python -m pip install .[ruff]
+  script: conda run --prefix .\env --no-capture-output python -m ruff check --no-cache --extend-exclude env .
+  after_script:
+    - conda remove --prefix .\env --all --yes
+  parallel:
+    matrix:
+      - PYTHON_VERSION: ["3.10", "3.13"]
