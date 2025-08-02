@@ -13,7 +13,9 @@ classifiers = [
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3"]
 dependencies = [
+    "dicom2nifti",
     "gen3",
+    "nibabel",
     "numpy",
     "pandas",
     "pydicom"]
