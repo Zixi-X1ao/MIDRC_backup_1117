@@ -1,1 +1,1 @@
-from . import gen3, io
+from . import gen3, io  # noqa: F401

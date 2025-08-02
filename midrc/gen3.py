@@ -3,7 +3,6 @@ import shutil
 import tempfile
 
 import pandas as pd
-import pydicom
 from gen3.auth import Gen3Auth
 from gen3.query import Gen3Query
 from gen3.tools.download.drs_download import Downloadable, DownloadManager
@@ -16,11 +15,8 @@ class Gen3:
         self.credentials = pathlib.Path(credentials)
         self.auth = Gen3Auth('https://data.midrc.org', refresh_file=str(credentials))
 
-    def download(self, object_id, save_directory=None, exist_skip=False, return_directory=True, quiet=True):
-        if save_directory is None:
-            save_directory = pathlib.Path(tempfile.gettempdir()) / 'gen3_downloads'
-        else:
-            save_directory = pathlib.Path(save_directory)
+    def download(self, object_id, save_directory=None, exist_skip=False, quiet=True):
+        save_directory = pathlib.Path(tempfile.gettempdir()) / 'gen3_downloads' if save_directory is None else pathlib.Path(save_directory)
         downloads = [Downloadable(object_id, hostname='data.midrc.org')]
         manager = DownloadManager('data.midrc.org', self.auth, downloads, show_progress=not quiet)
         directory = (save_directory / manager.download_list[0].file_name).with_suffix('')

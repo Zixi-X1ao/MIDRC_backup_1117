@@ -34,16 +34,13 @@ def read_dcm(path):
             orientation[:,1] = np.asarray(dicom.ImageOrientationPatient[3:])
             orientation[:,2] = np.cross(orientation[:,0], orientation[:,1])
             orientations.append(orientation)
-        zpositions = [(y.T @ x)[2] for x, y in zip(positions, orientations)]
-        if len(dicoms) == 1:
-            zspacings = (dicoms[0].get('SpacingBetweenSlices', 1),)
-        else:
-            zspacings = np.diff(sorted(zpositions))
+        zpositions = [(y.T @ x)[2] for x, y in zip(positions, orientations, strict=True)]
+        zspacings = [dicoms[0].get('SpacingBetweenSlices', 1)] if len(dicoms) == 1 else np.diff(sorted(zpositions))
         if np.std(zspacings) > 1e-4:
             raise ValueError('Non-uniform sampling or missing slices detected')
-        dicoms = [x for _, x in sorted(zip(zpositions, dicoms))]
-        positions = [x for _, x in sorted(zip(zpositions, positions))]
-        orientations = [x for _, x in sorted(zip(zpositions, orientations))]
+        dicoms = [x for _, x in sorted(zip(zpositions, dicoms, strict=True))]
+        positions = [x for _, x in sorted(zip(zpositions, positions, strict=True))]
+        orientations = [x for _, x in sorted(zip(zpositions, orientations, strict=True))]
         spacing = np.r_[dicoms[0].get('PixelSpacing', (1,1)), np.median(zspacings)]
         image = np.array([x.pixel_array for x in dicoms])
         position, orientation, dicom = positions[0], orientations[0], dicoms[0]
