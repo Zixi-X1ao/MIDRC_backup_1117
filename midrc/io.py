@@ -1,0 +1,46 @@
+import pathlib
+
+import numpy as np
+
+
+def read_dcm(path):
+    import pydicom
+    path = pathlib.Path(path)
+    if path.is_file():
+        dicom = pydicom.dcmread(path)
+        image = dicom.pixel_array
+        spacing = np.array(dicom.get('PixelSpacing', (1,1)), dtype=float)
+        position = dicom.ImagePositionPatient
+        orientation = np.eye(3)
+        orientation[:,0] = np.asarray(dicom.ImageOrientationPatient[:3])
+        orientation[:,1] = np.asarray(dicom.ImageOrientationPatient[3:])
+        orientation[:,2] = np.cross(orientation[:,0], orientation[:,1])
+    else:
+        dicoms = [pydicom.dcmread(x) for x in path.glob('*')]
+        series = [x.SeriesNumber for x in dicoms]
+        series = max(series, key=series.count)
+        dicoms = [x for x in dicoms if x.SeriesNumber == series]
+        positions = []
+        orientations = []
+        for dicom in dicoms:
+            positions.append(np.asarray(dicom.ImagePositionPatient))
+            orientation = np.eye(3)
+            orientation[:,0] = np.asarray(dicom.ImageOrientationPatient[:3])
+            orientation[:,1] = np.asarray(dicom.ImageOrientationPatient[3:])
+            orientation[:,2] = np.cross(orientation[:,0], orientation[:,1])
+            orientations.append(orientation)
+        zpositions = [(y.T @ x)[2] for x, y in zip(positions, orientations)]
+        if len(dicoms) == 1:
+            zspacings = (dicoms[0].get('SpacingBetweenSlices', 1),)
+        else:
+            zspacings = np.diff(sorted(zpositions))
+        if np.std(zspacings) > 1e-4:
+            raise ValueError('Non-uniform sampling or missing slices detected')
+        dicoms = [x for _, x in sorted(zip(zpositions, dicoms))]
+        positions = [x for _, x in sorted(zip(zpositions, positions))]
+        orientations = [x for _, x in sorted(zip(zpositions, orientations))]
+        spacing = np.r_[dicoms[0].get('PixelSpacing', (1,1)), np.median(zspacings)]
+        image = np.array([x.pixel_array for x in dicoms])
+        position, orientation, dicom = positions[0], orientations[0], dicoms[0]
+    image = image * dicom.get('RescaleSlope', 1) + dicom.get('RescaleIntercept', 0)
+    return image, spacing, position, orientation, dicom
