@@ -26,16 +26,27 @@ requires-python = ">=3.10"
 [project.optional-dependencies]
 ruff = [
     "ruff"]
+totalsegmentator = [
+    "nnunetv2",
+    "torch==2.3.1",
+    "torchvision==0.18.1",
+    "totalsegmentator"]
 
 [tool.setuptools.packages.find]
 where = ["."]
 
 [tool.pixi.workspace]
 channels = ["conda-forge"]
-platforms = ["win-64", "linux-64", "osx-64", "osx-arm64"]
+platforms = ["win-64", "linux-64"]
+
+[tool.pixi.pypi-options]
+extra-index-urls = ["https://download.pytorch.org/whl/cu118"]
+
+[tool.pixi.dependencies]
+python = "=3.12"
 
 [tool.pixi.pypi-dependencies]
-midrc = { path = ".", editable = true, extras = ["ruff"] }
+midrc = { path = ".", editable = true, extras = ["ruff", "totalsegmentator"] }
 
 [tool.pixi.tasks]
 test = "python -m ruff check --no-cache --extend-exclude .pixi ."
