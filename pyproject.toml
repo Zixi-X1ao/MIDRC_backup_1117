@@ -16,11 +16,14 @@ dependencies = [
     "dicom2nifti",
     "gen3",
     "ipykernel",
+    "ipywidgets",
+    "matplotlib",
     "matsubplots",
     "nibabel",
-    "numpy",
+    "numpy==1.*",
     "pandas",
-    "pydicom"]
+    "pydicom",
+    "tqdm"]
 requires-python = ">=3.10"
 
 [project.optional-dependencies]
