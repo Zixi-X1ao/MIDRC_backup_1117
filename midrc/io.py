@@ -51,6 +51,6 @@ def read_dcm(path):
 def read_nii(filepath):
     import nibabel as nib
     img = nib.load(filepath)
-    image = np.transpose(img.dataobj[:], (2,1,0))
-    spacing = np.linalg.norm(img.affine[:3,:3], axis=0)
+    image = np.transpose(img.dataobj, (2,1,0))
+    spacing = img.header.get_zooms()
     return image, spacing
