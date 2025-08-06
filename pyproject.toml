@@ -27,6 +27,9 @@ dependencies = [
 requires-python = ">=3.10"
 
 [project.optional-dependencies]
+radiomics = [
+    "pyradiomics @ git+https://github.com/Radiomics/pyradiomics.git@v3.1.0",
+    "simpleitk"]
 ruff = [
     "ruff"]
 totalsegmentator = [
@@ -49,7 +52,7 @@ extra-index-urls = ["https://download.pytorch.org/whl/cu118"]
 python = "=3.12"
 
 [tool.pixi.pypi-dependencies]
-midrc = { path = ".", editable = true, extras = ["ruff", "totalsegmentator"] }
+midrc = { path = ".", editable = true, extras = ["radiomics", "ruff", "totalsegmentator"] }
 
 [tool.pixi.tasks]
 test = "python -m ruff check --no-cache --extend-exclude .pixi ."

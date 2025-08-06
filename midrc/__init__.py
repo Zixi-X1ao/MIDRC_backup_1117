@@ -1,1 +1,1 @@
-from . import gen3, io, totalsegmentator  # noqa: F401
+from . import gen3, io, radiomics, totalsegmentator  # noqa: F401
